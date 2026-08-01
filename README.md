@@ -1,17 +1,80 @@
-# gymgo
+# GYMGO（リデザイン版）
 
-A new Flutter project.
+**「ちょうどいい重さ」が、続ける理由になる。**
 
-## Getting Started
+適正負荷の計算を軸に据えた、筋力トレーニングの記録アプリです。
+過去に制作した筋トレアプリをベースに、設計とデザインを作り直した**試作（サンプル）**です。
 
-This project is a starting point for a Flutter application.
+**▶ デモ: https://gearbox00.github.io/gymgo/**
 
-A few resources to get you started if this is your first Flutter project:
+---
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## コンセプト
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+トレーニングが続かない原因は、だいたい次の3つです。
+
+- 重すぎてキツい / 軽すぎて手応えがない
+- 今日は何を何kgでやるか、決めるのが面倒
+- やっても変化が見えない
+
+このアプリは、記録から**推定MAX（1RM）**を逆算し、目的に応じた適正重量を自動で提示します。
+そして次の輪をアプリの背骨に据えています。
+
+```
+記録 → 推定MAXが更新 → 次回の推奨重量が上がる
+  → ちょうどいい負荷でこなせる → 達成演出 → また来たくなる
+```
+
+## 画面
+
+| 画面 | 役割 |
+|---|---|
+| 目的選択 | 筋肥大 / ダイエットで、目標回数・適正%・インターバルが決まる |
+| ホーム | 「今日は何を何kgで」を開いた瞬間に提示する |
+| メニュー | 目的別 → 部位別。全種目に推奨重量を併記 |
+| ワークアウト実行 | 推奨重量が初期値。MAX更新をその場で通知。インターバルタイマー |
+| 完了 | 達成率・MAX更新・**次回の推奨重量**まで提示 |
+| STRENGTH | 部位別レーダーチャートで成長を可視化。測定モード |
+| 履歴 | カレンダー ＋ 推定MAXの推移グラフ |
+| マイページ | 累計統計・バッジ・設定 |
+
+## 適正負荷の計算
+
+```
+1. 扱えた重量と回数を入力する
+2. 回数別のパーセンテージ表から 推定MAX を逆算する
+3. 推定MAX に目的別のパーセンテージを掛けて適正負荷を出す
+```
+
+**例**：20kg で 15回 挙がった場合
+15回は MAX の 70% → `20 ÷ 0.70 = 28.5…` → 切り捨てて **推定MAX 28kg**
+8回設定なら `28 × 0.80 = 22.4` → 切り捨てて **22kg が適正負荷**
+
+パーセンテージ表は [`lib/logic.dart`](lib/logic.dart) の1か所にまとまっており、
+基準を差し替えると全画面に反映されます。
+
+## 技術構成
+
+- Flutter（Web ビルド）
+- 状態管理は `ChangeNotifier` + `InheritedNotifier`（外部パッケージなし）
+- グラフ・レーダーチャートは `CustomPainter` で自作
+- データは端末内（`shared_preferences`）にのみ保存
+
+## 開発
+
+```bash
+flutter pub get
+flutter test          # 計算ロジック・画面の自動テスト
+flutter run -d chrome
+```
+
+## ドキュメント
+
+- [要件定義](要件定義.md)
+- [Firestore コレクション設計案](docs/01_Firestore設計案.md)
+- [FlutterFlow 実現可否マップ](docs/02_FlutterFlow実現可否マップ.md)
+
+---
+
+このアプリはサンプルです。表示される記録はすべてダミーデータで、
+サーバー連携・ログイン・通知は含まれていません。
